@@ -29,7 +29,7 @@ import (
 )
 
 var releaseBranchRegex = regexp.MustCompile(`^release-v(\d+(?:\.\d+)?)\.x$`)
-var changelogReleaseRegex = regexp.MustCompile(`(?m)^# Release (\d+(?:\.\d+)*)\s*$`)
+var changelogReleaseRegex = regexp.MustCompile(`(?m)^# Release (?:notes )?(\d+(?:\.\d+)*)\s*$`)
 
 // backportPrefix returns the title prefix of the backport tracking issues for a release branch:
 // [Backport-2.0] for release-v2.0.x and [Backport-4.x] for release-v4.x. It returns false for a
@@ -176,7 +176,8 @@ func (cmd *closeBackportIssuesCmd) processPullRequest(number int) error {
 }
 
 // pendingReleaseNote returns ", to be released in x.y.z" when the changelog at ref opens with a
-// release that has no v-prefixed tag yet, or an empty string otherwise.
+// release heading, "# Release x.y.z" or the SDKs' "# Release notes x.y.z", for a version that has no
+// v-prefixed tag yet, or an empty string otherwise.
 func (cmd *closeBackportIssuesCmd) pendingReleaseNote(ref string) string {
 	changelog, found, err := cmd.api.GetFile("CHANGELOG.md", ref)
 	if err != nil {

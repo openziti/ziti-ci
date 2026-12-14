@@ -228,6 +228,19 @@ func TestCloseBackportIssuesOmitsReleasedVersion(t *testing.T) {
 	req.Equal([]string{"Fixed on `release-v2.0.x` by #100 (commit abcdef123)."}, api.comments[10])
 }
 
+func TestCloseBackportIssuesReadsSdkReleaseHeading(t *testing.T) {
+	req := require.New(t)
+	api := newFakeGithubApi()
+	api.addPr(200, "release-v1.8.x", "Fixes #20.", "Wait before re-binding. Fixes #20")
+	api.addIssue(20, "[Backport-1.8] Hosting listener re-binds in a tight loop", "open")
+	api.files["CHANGELOG.md@abcdef1234567890"] = "# Release notes 1.8.6\n\n## What's New\n\n# Release notes 1.8.5\n"
+	api.tags["v1.8.5"] = true
+	cmd, _ := newTestCloseBackportIssuesCmd(api, false, false)
+
+	req.NoError(cmd.processPullRequest(200))
+	req.Equal([]string{"Fixed on `release-v1.8.x` by #200 (commit abcdef123), to be released in 1.8.6."}, api.comments[20])
+}
+
 func TestCloseBackportIssuesOmitsVersionWithoutChangelog(t *testing.T) {
 	req := require.New(t)
 	api := newReleasePrApi()
